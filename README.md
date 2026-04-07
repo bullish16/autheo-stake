@@ -15,30 +15,17 @@ Gunakan versi ini supaya stabil:
 - ethers: `5.7.2`
 - @openzeppelin/contracts: `5.6.1`
 
-Cek:
-```bash
-node -v
-npm -v
-```
-
 ## Install
 ```bash
 npm install
 ```
-
-## Reward Logic
-Jika stake 1000 token, reward = 0.001 srTHEO per detik.
-Secara formula di kontrak:
-- `rewardPerSecondPerThousand = 1e15`
-- 1000 token => 0.001 srTHEO/detik
-- 1 token => 0.000001 srTHEO/detik
 
 ## Setup env
 ```bash
 cp .env.example .env
 ```
 
-Isi `.env` minimal:
+Isi minimal sebelum deploy:
 ```env
 RPC_URL=https://testnet-rpc1.autheo.com
 PRIVATE_KEY=0xyour64hexprivatekey
@@ -52,31 +39,26 @@ STAKING_CONTRACT=0x...
 TOKEN_MAP_JSON={"ETH":"0x...","BNB":"0x...","SOL":"0x...","BTC":"0x...","XRP":"0x...","TRX":"0x...","HYPE":"0x..."}
 ```
 
-## Compile
+## Command
 ```bash
 npm run compile
-```
-
-## Deploy + Verify
-```bash
 npm run deploy
-```
-
-## Run Bot
-```bash
 npm run bot
 ```
 
-## Kalau deploy gagal
-Checklist:
-- `.env` sudah ada
-- `PRIVATE_KEY` format benar: `0x` + 64 hex
-- wallet punya native THEO untuk gas
-- RPC bisa diakses
-- explorer verify endpoint kadang delay, jadi verifikasi bisa sukses belakangan
+## Reward Logic
+Jika stake 1000 token, reward = 0.001 srTHEO per detik.
 
-## Catatan penting
-- Bot mengandalkan scraping halaman explorer `/accounts` untuk ambil kandidat address EOA. Explorer bisa berubah HTML-nya sewaktu-waktu.
-- Semua token di sini adalah mock ERC20, bukan bridge aset asli.
-- Sebelum jalankan bot, pastikan wallet deployer punya cukup semua token mock dan native THEO untuk gas + transfer native.
-- Kontrak reward harus punya saldo srTHEO cukup untuk claim.
+## Checklist kalau bot gagal
+- `PRIVATE_KEY` valid
+- `STAKING_CONTRACT` valid
+- `STAKING_REWARD_TOKEN` valid
+- `TOKEN_MAP_JSON` lengkap 7 token
+- wallet punya cukup mock token untuk stake
+- wallet punya cukup native THEO untuk gas + 50x native send
+- explorer bisa di-scrape untuk ambil kandidat EOA
+
+## Catatan
+- Token ETH/BNB/SOL/BTC/XRP/TRX/HYPE di project ini adalah mock ERC20.
+- Bot sekarang skip duplicate address, zero address, dan address wallet sendiri.
+- Kalau explorer cuma kasih sedikit address, bot tetap jalan dan kasih warning, tidak langsung crash.
