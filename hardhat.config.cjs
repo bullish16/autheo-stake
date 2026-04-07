@@ -1,14 +1,13 @@
-import dotenv from "dotenv";
-import "@nomicfoundation/hardhat-ethers";
-import "@nomicfoundation/hardhat-verify";
-
-dotenv.config();
+require("dotenv").config();
+require("@nomiclabs/hardhat-ethers");
+require("@nomiclabs/hardhat-etherscan");
 
 const PRIVATE_KEY = process.env.PRIVATE_KEY || "";
 const RPC_URL = process.env.RPC_URL || "https://testnet-rpc1.autheo.com";
 const EXPLORER_API_KEY = process.env.EXPLORER_API_KEY || "";
 
-const config = {
+/** @type import('hardhat/config').HardhatUserConfig */
+module.exports = {
   solidity: {
     version: "0.8.24",
     settings: {
@@ -20,16 +19,13 @@ const config = {
   },
   networks: {
     autheoTestnet: {
-      type: "http",
       url: RPC_URL,
       chainId: 785,
       accounts: PRIVATE_KEY ? [PRIVATE_KEY] : [],
     },
   },
   etherscan: {
-    apiKey: {
-      autheoTestnet: EXPLORER_API_KEY,
-    },
+    apiKey: EXPLORER_API_KEY || "abc",
     customChains: [
       {
         network: "autheoTestnet",
@@ -41,9 +37,4 @@ const config = {
       },
     ],
   },
-  sourcify: {
-    enabled: false,
-  },
 };
-
-export default config;

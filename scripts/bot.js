@@ -1,7 +1,6 @@
-import dotenv from "dotenv";
-import hre from "hardhat";
-
-dotenv.config();
+require("dotenv").config();
+const hre = require("hardhat");
+const { ethers } = hre;
 
 const TOKEN_SYMBOLS = ["ETH", "BNB", "SOL", "BTC", "XRP", "TRX", "HYPE"];
 const EXPLORER_BASE = "https://testnet-explorer.autheo.com";
@@ -50,23 +49,23 @@ async function main() {
     throw new Error("Set STAKING_CONTRACT and STAKING_REWARD_TOKEN in .env");
   }
 
-  const [signer] = await hre.ethers.getSigners();
+  const [signer] = await ethers.getSigners();
   console.log("Bot wallet:", signer.address);
 
-  const staking = await hre.ethers.getContractAt("MultiTokenStaking", stakingAddress, signer);
-  const rewardToken = await hre.ethers.getContractAt("MockToken", rewardTokenAddress, signer);
+  const staking = await ethers.getContractAt("MultiTokenStaking", stakingAddress, signer);
+  const rewardToken = await ethers.getContractAt("MockToken", rewardTokenAddress, signer);
 
   for (const symbol of TOKEN_SYMBOLS) {
     const tokenAddress = tokenMap[symbol];
     if (!tokenAddress) throw new Error(`Missing token for ${symbol} in TOKEN_MAP_JSON`);
-    const token = await hre.ethers.getContractAt("MockToken", tokenAddress, signer);
+    const token = await ethers.getContractAt("MockToken", tokenAddress, signer);
 
     for (let i = 0; i < 5; i++) {
-      const amount = hre.ethers.parseEther(String(randInt(MIN_TOKEN_AMOUNT, MAX_TOKEN_AMOUNT)));
+      const amount = ethers.utils.parseEther(String(randInt(MIN_TOKEN_AMOUNT, MAX_TOKEN_AMOUNT)));
       const allowance = await token.allowance(signer.address, stakingAddress);
-      if (allowance < amount) {
+      if (allowance.lt(amount)) {
         console.log(`Approving ${symbol}...`);
-        await (await token.approve(stakingAddress, hre.ethers.MaxUint256)).wait();
+        await (await token.approve(stakingAddress, ethers.constants.MaxUint256)).wait();
         await sleepRandom();
       }
       console.log(`Stake ${symbol} #${i + 1}`);
@@ -81,7 +80,7 @@ async function main() {
     const amount = randomEth(MIN_NATIVE, MAX_NATIVE);
     const tx = await signer.sendTransaction({
       to,
-      value: hre.ethers.parseEther(amount),
+      value: ethers.utils.parseEther(amount),
     });
     await tx.wait();
     console.log(`Sent ${amount} native to ${to}`);
@@ -91,16 +90,16 @@ async function main() {
   console.log("Claiming rewards...");
   await (await staking.claim()).wait();
   const rewardBal = await rewardToken.balanceOf(signer.address);
-  console.log("Reward balance:", hre.ethers.formatEther(rewardBal));
+  console.log("Reward balance:", ethers.utils.formatEther(rewardBal));
   await sleepRandom();
 
   for (const symbol of TOKEN_SYMBOLS) {
     const tokenAddress = tokenMap[symbol];
     for (let i = 0; i < 5; i++) {
-      const amount = hre.ethers.parseEther(String(randInt(MIN_TOKEN_AMOUNT, MAX_TOKEN_AMOUNT)));
+      const amount = ethers.utils.parseEther(String(randInt(MIN_TOKEN_AMOUNT, MAX_TOKEN_AMOUNT)));
       const staked = await staking.userInfo(signer.address, tokenAddress);
-      const unstakeAmount = amount > staked.amount ? staked.amount : amount;
-      if (unstakeAmount === 0n) {
+      const unstakeAmount = amount.gt(staked.amount) ? staked.amount : amount;
+      if (unstakeAmount.isZero()) {
         console.log(`No ${symbol} left to unstake`);
         continue;
       }

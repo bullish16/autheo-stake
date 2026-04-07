@@ -7,6 +7,25 @@ Project ini menyiapkan:
 - script deploy + verify
 - bot otomatis untuk stake, kirim native coin, claim, unstake
 
+## Versi yang dipakai
+Gunakan versi ini supaya stabil:
+- Node.js: `22.22.1` atau `20.x`
+- npm: `10.x`
+- Hardhat: `2.22.16`
+- ethers: `5.7.2`
+- @openzeppelin/contracts: `5.6.1`
+
+Cek:
+```bash
+node -v
+npm -v
+```
+
+## Install
+```bash
+npm install
+```
+
 ## Reward Logic
 Jika stake 1000 token, reward = 0.001 srTHEO per detik.
 Secara formula di kontrak:
@@ -14,15 +33,20 @@ Secara formula di kontrak:
 - 1000 token => 0.001 srTHEO/detik
 - 1 token => 0.000001 srTHEO/detik
 
-## Setup
+## Setup env
 ```bash
 cp .env.example .env
 ```
-Isi `.env`:
+
+Isi `.env` minimal:
 ```env
 RPC_URL=https://testnet-rpc1.autheo.com
-PRIVATE_KEY=...
-EXPLORER_API_KEY=...
+PRIVATE_KEY=0xyour64hexprivatekey
+EXPLORER_API_KEY=
+```
+
+Setelah deploy, isi juga:
+```env
 STAKING_REWARD_TOKEN=0x...
 STAKING_CONTRACT=0x...
 TOKEN_MAP_JSON={"ETH":"0x...","BNB":"0x...","SOL":"0x...","BTC":"0x...","XRP":"0x...","TRX":"0x...","HYPE":"0x..."}
@@ -30,18 +54,26 @@ TOKEN_MAP_JSON={"ETH":"0x...","BNB":"0x...","SOL":"0x...","BTC":"0x...","XRP":"0
 
 ## Compile
 ```bash
-npx hardhat compile
+npm run compile
 ```
 
 ## Deploy + Verify
 ```bash
-npx hardhat run scripts/deploy.js --network autheoTestnet
+npm run deploy
 ```
 
 ## Run Bot
 ```bash
-npx hardhat run scripts/bot.js --network autheoTestnet
+npm run bot
 ```
+
+## Kalau deploy gagal
+Checklist:
+- `.env` sudah ada
+- `PRIVATE_KEY` format benar: `0x` + 64 hex
+- wallet punya native THEO untuk gas
+- RPC bisa diakses
+- explorer verify endpoint kadang delay, jadi verifikasi bisa sukses belakangan
 
 ## Catatan penting
 - Bot mengandalkan scraping halaman explorer `/accounts` untuk ambil kandidat address EOA. Explorer bisa berubah HTML-nya sewaktu-waktu.
